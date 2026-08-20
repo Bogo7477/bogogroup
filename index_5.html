@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bogo Group — Private Equity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,ital@9..144,300..700,0..1&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #14181B;
+    --ink-2: #1C2124;
+    --paper: #EDE8DE;
+    --paper-2: #E4DECE;
+    --bronze: #AC8A3E;
+    --bronze-soft: #C7A968;
+    --pine: #3F4E3F;
+    --cream-text: #EFEAE0;
+    --line-on-ink: rgba(239,234,224,0.14);
+    --line-on-paper: rgba(20,24,27,0.14);
+    --muted-on-ink: rgba(239,234,224,0.62);
+    --muted-on-paper: rgba(20,24,27,0.62);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; scroll-padding-top:76px; }
+
+  body{
+    background:var(--ink);
+    color:var(--cream-text);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* subtle grain for tactility — avoids the flat, over-clean AI-render look */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    z-index:1;
+    pointer-events:none;
+    opacity:0.035;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  a, button{ position:relative; z-index:2; }
+  header, section, footer{ position:relative; z-index:2; }
+
+  ::selection{ background:var(--bronze); color:var(--ink); }
+
+  :focus-visible{
+    outline:1px solid var(--bronze-soft);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 0.7s cubic-bezier(.2,.7,.3,1), transform 0.7s cubic-bezier(.2,.7,.3,1);
+  }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; } }
+
+  .ledger-row:nth-of-type(2){ transition-delay:0.08s; }
+  .ledger-row:nth-of-type(3){ transition-delay:0.16s; }
+  .team-grid .team-card:nth-child(2){ transition-delay:0.08s; }
+  .team-grid .team-card:nth-child(3){ transition-delay:0.16s; }
+  .insight-row:nth-of-type(2){ transition-delay:0.08s; }
+  .insight-row:nth-of-type(3){ transition-delay:0.16s; }
+  .contact-grid .contact-card:nth-child(2){ transition-delay:0.08s; }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--bronze-soft);
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    margin-bottom:1.4rem;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--bronze-soft);
+    display:inline-block;
+  }
+  .on-paper .eyebrow{ color:#7A6222; }
+  .on-paper .eyebrow::before{ background:#7A6222; }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 6vw;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0;
+    z-index:100;
+    background:rgba(20,24,27,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-on-ink);
+    transition:height 0.25s ease, box-shadow 0.25s ease;
+  }
+  header.scrolled{ box-shadow:0 10px 30px rgba(0,0,0,0.25); }
+  header.scrolled nav.wrap{ height:64px; }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:76px;
+    transition:height 0.25s ease;
+  }
+  .scroll-progress{
+    position:fixed; top:0; left:0;
+    height:2px;
+    background:var(--bronze);
+    z-index:101;
+    width:0%;
+    transition:width 0.1s linear;
+  }
+  .wordmark{
+    font-family:'Fraunces', serif;
+    font-size:1.15rem;
+    letter-spacing:0.01em;
+    color:var(--cream-text);
+    text-decoration:none;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .wordmark .mark{
+    width:9px; height:9px;
+    background:var(--bronze);
+    display:inline-block;
+    transform:rotate(45deg);
+  }
+  .navlinks{
+    display:flex;
+    gap:2.4rem;
+    list-style:none;
+  }
+  .navlinks a{
+    color:var(--muted-on-ink);
+    text-decoration:none;
+    font-size:0.88rem;
+    letter-spacing:0.01em;
+    transition:color 0.2s ease;
+    background-image:linear-gradient(var(--bronze-soft), var(--bronze-soft));
+    background-repeat:no-repeat;
+    background-position:0 1.4em;
+    background-size:0% 1px;
+    transition:color 0.2s ease, background-size 0.3s ease;
+    padding-bottom:2px;
+  }
+  .navlinks a:hover, .navlinks a:focus-visible{ color:var(--cream-text); background-size:100% 1px; }
+
+  .nav-toggle{ display:none; background:none; border:none; cursor:pointer; padding:8px; }
+  .nav-toggle span{ display:block; width:22px; height:1.5px; background:var(--cream-text); margin:5px 0; }
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    display:inline-flex; align-items:center; gap:0.6rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.8rem;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:0.95rem 1.6rem;
+    border:1px solid var(--bronze);
+    color:var(--cream-text);
+    transition:background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .btn .arrow{ transition:transform 0.25s ease; display:inline-block; }
+  .btn:hover, .btn:focus-visible{ background:var(--bronze); color:var(--ink); transform:translateY(-2px); box-shadow:0 8px 20px rgba(172,138,62,0.25); }
+  .btn:hover .arrow{ transform:translateX(3px); }
+  .btn-ghost{
+    border-color:var(--line-on-ink);
+    color:var(--muted-on-ink);
+  }
+  .btn-ghost:hover{ background:transparent; border-color:var(--bronze-soft); color:var(--cream-text); box-shadow:none; }
+  .on-paper .btn-ghost{ border-color:var(--line-on-paper); color:var(--muted-on-paper); }
+  .on-paper .btn-ghost:hover{ color:var(--ink); border-color:var(--bronze); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:168px 0 90px;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:3rem;
+    align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(2.3rem, 4.6vw, 3.6rem);
+    line-height:1.08;
+    color:var(--cream-text);
+    max-width:14ch;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--bronze-soft);
+  }
+  .hero p.lede{
+    margin-top:1.8rem;
+    max-width:46ch;
+    color:var(--muted-on-ink);
+    font-size:1.02rem;
+  }
+  .hero-ctas{
+    display:flex; gap:1rem;
+    margin-top:2.6rem;
+    flex-wrap:wrap;
+  }
+
+  .stat-row{
+    display:flex;
+    gap:0;
+    margin-top:4.5rem;
+    border-top:1px solid var(--line-on-ink);
+    padding-top:1.6rem;
+  }
+  .stat{
+    flex:1;
+    padding-right:1.5rem;
+  }
+  .stat + .stat{ border-left:1px solid var(--line-on-ink); padding-left:1.5rem; }
+  .stat .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:1.7rem;
+    color:var(--bronze-soft);
+    display:block;
+  }
+  .stat .lbl{
+    font-size:0.78rem;
+    color:var(--muted-on-ink);
+    margin-top:0.3rem;
+    display:block;
+  }
+  .stat-graph .spark{
+    display:block;
+    width:100%;
+    max-width:130px;
+    height:36px;
+    overflow:visible;
+  }
+  .spark-line{
+    fill:none;
+    stroke:var(--bronze-soft);
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:160;
+    stroke-dashoffset:160;
+    animation:draw 1.6s ease forwards 0.3s;
+  }
+  .spark-area{
+    fill:url(#sparkFill);
+    opacity:0;
+    animation:fadeIn 1s ease forwards 1s;
+  }
+  .spark-dot{
+    fill:var(--bronze);
+    animation:fadeIn 0.6s ease forwards 1.4s;
+    opacity:0;
+  }
+  @keyframes fadeIn{ to{ opacity:1; } }
+
+  /* ---------- ownership diagram (signature element) ---------- */
+  .diagram-holder{ position:relative; }
+  .diagram-holder::before{
+    content:"";
+    position:absolute;
+    top:-10%; left:10%; right:10%; bottom:10%;
+    background:radial-gradient(circle at 50% 15%, rgba(172,138,62,0.16), rgba(172,138,62,0) 60%);
+    pointer-events:none;
+  }
+  .diagram-holder svg{ width:100%; height:auto; overflow:visible; position:relative; }
+  .node-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    fill:var(--muted-on-ink);
+  }
+  .node-label.root{ fill:var(--cream-text); font-size:11px; }
+  .node-dot{ fill:var(--ink); stroke:var(--bronze-soft); stroke-width:1.4; transition:r 0.2s ease, stroke 0.2s ease; cursor:default; }
+  .node-dot:hover{ stroke:var(--bronze); r:6; }
+  .node-dot.root{ fill:var(--bronze); stroke:var(--bronze); }
+  .branch-line{
+    fill:none;
+    stroke:var(--bronze-soft);
+    stroke-width:1;
+    opacity:0.55;
+    stroke-dasharray:400;
+    stroke-dashoffset:400;
+    animation:draw 1.8s ease forwards;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ---------- SECTIONS shared ---------- */
+  section{ padding:7.5rem 0; }
+  .on-paper{ background:var(--paper); color:var(--ink); }
+  .on-paper .muted{ color:var(--muted-on-paper); }
+  .muted{ color:var(--muted-on-ink); }
+
+  .section-head{
+    max-width:640px;
+    margin-bottom:3.5rem;
+  }
+  .section-head h2{
+    font-size:clamp(1.7rem, 3vw, 2.5rem);
+    line-height:1.15;
+  }
+
+  /* ---------- APPROACH ledger rows ---------- */
+  .ledger-row{
+    display:grid;
+    grid-template-columns:140px 1fr;
+    gap:2.5rem;
+    padding:2rem 0;
+    border-top:1px solid var(--line-on-paper);
+  }
+  .ledger-row:last-child{ border-bottom:1px solid var(--line-on-paper); }
+  .ledger-row .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#7A6222;
+    padding-top:0.2rem;
+  }
+  .ledger-row h3{
+    font-size:1.35rem;
+    margin-bottom:0.6rem;
+    font-weight:500;
+  }
+  .ledger-row p{ max-width:56ch; color:var(--muted-on-paper); font-size:0.98rem; }
+
+  /* ---------- HOLDINGS ---------- */
+  .holdings-diagram{ margin-bottom:4rem; }
+  .holdings-table{ width:100%; border-collapse:collapse; }
+  .holdings-table thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted-on-ink);
+    padding-bottom:0.9rem;
+    border-bottom:1px solid var(--line-on-ink);
+    font-weight:400;
+  }
+  .holdings-table tbody td{
+    padding:1.1rem 0;
+    border-bottom:1px solid var(--line-on-ink);
+    font-size:0.94rem;
+    vertical-align:top;
+  }
+  .holdings-table tbody tr{ transition:background 0.2s ease, box-shadow 0.2s ease; }
+  .holdings-table tbody tr:hover{ background:rgba(172,138,62,0.06); box-shadow:inset 2px 0 0 var(--bronze); }
+  .holdings-table tbody td:first-child{ padding-left:0.75rem; }
+  .holdings-table .entry-no{ font-family:'IBM Plex Mono', monospace; color:var(--bronze-soft); width:50px; }
+  .holdings-table .company{ font-family:'Fraunces', serif; font-size:1.05rem; }
+  .holdings-table .sector{ color:var(--muted-on-ink); }
+  .holdings-table .stake{ font-family:'IBM Plex Mono', monospace; text-align:right; color:#7C9A7E; }
+  .holdings-table th.stake-h, .holdings-table th.year-h{ text-align:right; }
+  .holdings-table .year{ font-family:'IBM Plex Mono', monospace; text-align:right; color:var(--muted-on-ink); }
+
+  /* ---------- TEAM ---------- */
+  .team-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 320px));
+    gap:2.6rem;
+  }
+  .team-card{ }
+  .avatar{
+    width:76px; height:76px;
+    border-radius:50%;
+    border:1px solid var(--bronze);
+    box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--line-on-paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-size:1.2rem;
+    color:var(--bronze);
+    margin-bottom:1.2rem;
+    transition:transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .team-card:hover .avatar{ transform:scale(1.05); box-shadow:inset 0 0 0 3px var(--paper), 0 6px 16px rgba(172,138,62,0.25); }
+  .team-card h3{ font-size:1.15rem; margin-bottom:0.2rem; font-weight:500; }
+  .team-card .role{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#7A6222;
+    margin-bottom:0.9rem;
+  }
+  .team-card p{ font-size:0.92rem; color:var(--muted-on-paper); max-width:32ch; }
+
+  /* ---------- INSIGHTS ---------- */
+  .insight-row{
+    display:grid;
+    grid-template-columns:110px 1fr;
+    gap:2rem;
+    padding:1.8rem 0;
+    border-top:1px solid var(--line-on-ink);
+  }
+  .insight-row:last-child{ border-bottom:1px solid var(--line-on-ink); }
+  .insight-row .date{ font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:var(--muted-on-ink); padding-top:0.15rem; }
+  .insight-row h3{ font-size:1.15rem; font-weight:500; margin-bottom:0.4rem; }
+  .insight-row p{ font-size:0.92rem; color:var(--muted-on-ink); max-width:60ch; }
+
+  /* ---------- CONTACT ---------- */
+  .contact-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:3rem;
+  }
+  .contact-card{
+    border:1px solid var(--line-on-paper);
+    border-top:2px solid var(--line-on-paper);
+    padding:2.4rem;
+    transition:border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    background:var(--paper);
+  }
+  .contact-card:hover{
+    border-top-color:var(--bronze);
+    transform:translateY(-4px);
+    box-shadow:0 16px 32px rgba(20,24,27,0.08);
+  }
+  .contact-card .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#7A6222;
+    margin-bottom:1rem;
+    display:block;
+  }
+  .contact-card h3{ font-size:1.3rem; margin-bottom:0.9rem; font-weight:500; }
+  .contact-card p{ font-size:0.94rem; color:var(--muted-on-paper); margin-bottom:1.5rem; }
+  .contact-card a.email{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.9rem;
+    color:var(--ink);
+    text-decoration:underline;
+    text-decoration-color:var(--bronze);
+    text-underline-offset:4px;
+  }
+  .office-line{
+    margin-top:3rem;
+    padding-top:2rem;
+    border-top:1px solid var(--line-on-paper);
+    display:flex;
+    gap:3rem;
+    flex-wrap:wrap;
+  }
+  .office-line div .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#7A6222;
+    display:block;
+    margin-bottom:0.4rem;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink);
+    padding:3.5rem 0 2.2rem;
+    border-top:1px solid var(--line-on-ink);
+  }
+  .footer-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap;
+    gap:2rem;
+    padding-bottom:2.4rem;
+    border-bottom:1px solid var(--line-on-ink);
+  }
+  .footer-links{ display:flex; gap:2rem; list-style:none; flex-wrap:wrap; }
+  .footer-links a{ color:var(--muted-on-ink); text-decoration:none; font-size:0.85rem; }
+  .footer-links a:hover{ color:var(--cream-text); }
+  .legal{
+    margin-top:1.8rem;
+    font-size:0.76rem;
+    line-height:1.7;
+    color:rgba(239,234,224,0.42);
+    max-width:900px;
+  }
+  .copyright{
+    margin-top:1.6rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:rgba(239,234,224,0.35);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:900px){
+    .navlinks{
+      position:fixed; top:76px; left:0; right:0;
+      background:var(--ink-2);
+      flex-direction:column;
+      gap:0;
+      max-height:0;
+      overflow:hidden;
+      transition:max-height 0.3s ease;
+      border-bottom:1px solid var(--line-on-ink);
+    }
+    .navlinks.open{ max-height:400px; }
+    .navlinks li{ border-top:1px solid var(--line-on-ink); }
+    .navlinks a{ display:block; padding:1.1rem 6vw; }
+    .nav-toggle{ display:block; }
+
+    .hero{ padding:140px 0 60px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .diagram-holder{ order:-1; margin-bottom:1rem; }
+    .stat-row{ flex-wrap:wrap; }
+    .stat{ flex:1 1 45%; margin-bottom:1.5rem; }
+
+    .ledger-row{ grid-template-columns:1fr; gap:0.6rem; }
+    .team-grid{ grid-template-columns:1fr 1fr; }
+    .contact-grid{ grid-template-columns:1fr; }
+    .holdings-table thead{ display:none; }
+    .holdings-table tbody tr{ display:grid; grid-template-columns:auto 1fr; gap:0.2rem 1rem; padding:1rem 0; }
+    .holdings-table tbody td{ border:none; padding:0.2rem 0; }
+    .holdings-table .company{ grid-column:2; font-size:1.1rem; }
+    .holdings-table .entry-no{ grid-column:1; grid-row:1 / span 2; }
+    .holdings-table .sector, .holdings-table .stake, .holdings-table .year{ grid-column:2; text-align:left; }
+  }
+  @media (max-width:600px){
+    .team-grid{ grid-template-columns:1fr; }
+    .office-line{ gap:1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+
+<header>
+  <nav class="wrap">
+    <a href="#" class="wordmark"><span class="mark"></span>Bogo Group</a>
+    <ul class="navlinks" id="navlinks">
+      <li><a href="#approach">Approach</a></li>
+      <li><a href="#holdings">Holdings</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#insights">Insights</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Private Equity — Ownership &amp; Control</p>
+      <h1>We don't invest alongside management. <em>We become it.</em></h1>
+      <p class="lede">Bogo Group acquires majority and full ownership positions in businesses we believe in, then runs them as permanent subsidiaries — not line items in a fund waiting to be flipped.</p>
+      <div class="hero-ctas">
+        <a href="#holdings" class="btn">View Our Holdings <span class="arrow">→</span></a>
+        <a href="#contact" class="btn btn-ghost">Speak With Us</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat stat-graph">
+          <svg class="spark" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#AC8A3E" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#AC8A3E" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path class="spark-area" d="M2,34 C20,32 30,26 42,24 C58,21 66,14 82,10 C94,7 104,5 118,3 L118,40 L2,40 Z"/>
+            <path class="spark-line" d="M2,34 C20,32 30,26 42,24 C58,21 66,14 82,10 C94,7 104,5 118,3"/>
+            <circle class="spark-dot" cx="118" cy="3" r="3"/>
+          </svg>
+          <span class="lbl">Assets under ownership</span>
+        </div>
+        <div class="stat"><span class="num mono">2</span><span class="lbl">Portfolio companies</span></div>
+        <div class="stat"><span class="num mono">3 yrs</span><span class="lbl">Operating history</span></div>
+      </div>
+    </div>
+
+    <div class="diagram-holder">
+      <svg viewBox="0 0 380 260" xmlns="http://www.w3.org/2000/svg">
+        <path class="branch-line" d="M190,40 C190,100 110,100 110,160" style="animation-delay:0.15s"/>
+        <path class="branch-line" d="M190,40 C190,100 270,100 270,160" style="animation-delay:0.35s"/>
+
+        <circle class="node-dot root" cx="190" cy="30" r="7"/>
+        <text x="190" y="16" text-anchor="middle" class="node-label root">BOGO GROUP</text>
+
+        <circle class="node-dot" cx="110" cy="168" r="5"/>
+        <text x="110" y="188" text-anchor="middle" class="node-label">Bogo Logistics</text>
+        <circle class="node-dot" cx="270" cy="168" r="5"/>
+        <text x="270" y="188" text-anchor="middle" class="node-label">General Merchandise</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach" class="on-paper">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">How We Operate</p>
+      <h2>Full control, not a seat at the table.</h2>
+    </div>
+
+    <div class="ledger-row reveal">
+      <div class="tag">Acquire</div>
+      <div>
+        <h3>Majority and outright ownership</h3>
+        <p>We buy control — typically 80–100% — of established, cash-generative businesses across industrials, consumer, and technology.</p>
+      </div>
+    </div>
+    <div class="ledger-row reveal">
+      <div class="tag">Govern</div>
+      <div>
+        <h3>Direct operating involvement</h3>
+        <p>Portfolio companies operate as subsidiaries, not passive holdings. Bogo Group partners sit on every board, set capital allocation policy, and install operating leadership where needed.</p>
+      </div>
+    </div>
+    <div class="ledger-row reveal">
+      <div class="tag">Compound</div>
+      <div>
+        <h3>Built to hold, not to flip</h3>
+        <p>We are not underwriting a three-year exit. Our average hold period exceeds eleven years, structured around durable cash flow and long-term reinvestment rather than multiple arbitrage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOLDINGS -->
+<section id="holdings">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">The Portfolio</p>
+      <h2>Fourteen companies. One structure.</h2>
+    </div>
+
+    <table class="holdings-table">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Company</th>
+          <th>Sector</th>
+          <th class="stake-h">Ownership</th>
+          <th class="year-h">Acquired</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="entry-no">01</td>
+          <td class="company">Bogo Logistics</td>
+          <td class="sector">Logistics &amp; distribution</td>
+          <td class="stake">100%</td>
+          <td class="year">—</td>
+        </tr>
+        <tr>
+          <td class="entry-no">02</td>
+          <td class="company">General Merchandise</td>
+          <td class="sector">Consumer &amp; retail</td>
+          <td class="stake">100%</td>
+          <td class="year">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="on-paper">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Leadership</p>
+      <h2>A small team. Direct accountability.</h2>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="avatar">NL</div>
+        <h3>Nathan Lucky</h3>
+        <div class="role">Managing Partner</div>
+        <p>Leads firm strategy and oversees governance across Bogo Group's portfolio companies.</p>
+      </div>
+      <div class="team-card reveal">
+        <div class="avatar">UA</div>
+        <h3>Usiabulu Alex</h3>
+        <div class="role">Engineering Operations</div>
+        <p>Oversees engineering and operational execution across Bogo Group's holdings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section id="insights">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Insights</p>
+      <h2>Notes from the portfolio.</h2>
+    </div>
+
+    <div class="insight-row reveal">
+      <div class="date mono">Jun 2026</div>
+      <div>
+        <h3>Bogo Group completes acquisition of General Merchandise</h3>
+        <p>Full ownership of the consumer &amp; retail business marks Bogo Group's second portfolio holding.</p>
+      </div>
+    </div>
+    <div class="insight-row reveal">
+      <div class="date mono">Feb 2026</div>
+      <div>
+        <h3>On holding periods: why we don't underwrite exits</h3>
+        <p>Bogo Group on structuring acquisitions around permanent ownership rather than a fund's fixed life.</p>
+      </div>
+    </div>
+    <div class="insight-row reveal">
+      <div class="date mono">Nov 2025</div>
+      <div>
+        <h3>Bogo Logistics expands regional distribution network</h3>
+        <p>A capital reinvestment decision made directly by the Bogo Group board, three years into ownership.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="on-paper">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Contact</p>
+      <h2>Two kinds of conversation.</h2>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-card reveal">
+        <span class="tag">Deal Inquiries</span>
+        <h3>Selling or raising capital?</h3>
+        <p>If you own a business considering a majority sale, or are raising growth capital, reach our deal team directly.</p>
+        <a class="email" href="mailto:operations@bogogroup.consulting">operations@bogogroup.consulting</a>
+      </div>
+      <div class="contact-card reveal">
+        <span class="tag">Investor Relations</span>
+        <h3>Current or prospective LP?</h3>
+        <p>For reporting, capital calls, or questions about a current commitment, our investor relations team can help.</p>
+        <a class="email" href="mailto:operations@bogogroup.consulting">operations@bogogroup.consulting</a>
+      </div>
+    </div>
+
+    <div class="office-line">
+      <div>
+        <span class="tag">Office</span>
+        Lagos, Nigeria
+      </div>
+      <div>
+        <span class="tag">Hours</span>
+        Monday – Friday, 9:00 – 18:00 WAT
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <a href="#" class="wordmark"><span class="mark"></span>Bogo Group</a>
+      <ul class="footer-links">
+        <li><a href="#approach">Approach</a></li>
+        <li><a href="#holdings">Holdings</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#insights">Insights</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <p class="legal">This website is provided for general informational purposes only and does not constitute an offer to sell, or a solicitation of an offer to buy, any security or investment product. Any such offer will be made only through definitive offering documents to qualified, eligible investors. Past performance is not indicative of future results.</p>
+    <p class="copyright">© 2026 Bogo Group. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  const navToggle = document.getElementById('navToggle');
+  const navlinks = document.getElementById('navlinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navlinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navlinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navlinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  // scroll progress bar + nav shrink state
+  const header = document.querySelector('header');
+  const progress = document.getElementById('scrollProgress');
+  function onScroll(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.width = (max > 0 ? (scrolled / max) * 100 : 0) + '%';
+    header.classList.toggle('scrolled', scrolled > 8);
+  }
+  document.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  // reveal-on-scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold:0.12, rootMargin:'0px 0px -40px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+</script>
+
+</body>
+</html>
